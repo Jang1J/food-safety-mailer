@@ -1,0 +1,54 @@
+# ============================================
+# 식품안전정보원 국내외 일일정보 자동 메일링 설정
+# ============================================
+
+# API 설정
+api:
+  base_url: "https://api.foodinfo.or.kr/api/foodinfo/daily/json"
+  # API 키는 .env 파일에서 관리 (FOODINFO_API_KEY)
+  page_size: 100          # 한 번에 가져올 최대 건수
+  rate_limit_per_min: 30  # 분당 최대 호출 횟수
+
+# 수집 대상 국가 목록 (COUNTRY 필드 값 기준)
+countries:
+  - "미국"
+  - "중국"
+  - "일본"
+  - "유럽연합"
+  - "호주"
+  - "캐나다"
+  - "태국"
+  - "베트남"
+  - "인도네시아"
+  - "홍콩"
+  - "대한민국"
+  - "마카오"
+
+# 정보 유형 필터 (빈 리스트면 전체 수집)
+info_types: []
+  # - "위해식품정보"
+  # - "글로벌 동향정보"
+  # - "법제도정보"
+
+# 수집 스케줄
+collection:
+  # 매일 수집 (cron 표현식)
+  cron: "0 9 * * *"       # 매일 오전 9시
+
+# 메일링 설정
+mailing:
+  # 주 1회 발송 (cron 표현식)
+  cron: "0 10 * * 1"      # 매주 월요일 오전 10시
+  subject_prefix: "[식품법규동향]"
+  sender_name: "식품안전정보 자동알림"
+  # SMTP 설정은 .env 파일에서 관리
+
+# 수신자 목록
+recipients:
+  - email: "firefear@naver.com"
+    name: "장재원"
+    countries: []          # 빈 리스트 = 전체 국가 수신
+
+# 데이터베이스
+database:
+  path: "data/foodinfo.db"

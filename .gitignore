@@ -1,0 +1,17 @@
+.env
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+data/foodinfo.db
+data/preview_email.html
+
+.vscode/
+.idea/
+*.swp
+.DS_Store

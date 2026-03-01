@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ subject }}</title>
+<style>
+  body { margin: 0; padding: 0; background: #f4f6f9; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+  .container { max-width: 680px; margin: 0 auto; background: #ffffff; }
+  .header { background: #1a3a5c; color: #ffffff; padding: 28px 32px; }
+  .header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  .header .period { margin-top: 6px; font-size: 13px; color: #a8c4e0; }
+  .stats { padding: 20px 32px; background: #eef3f9; border-bottom: 1px solid #d0dce8; }
+  .stats .stat { display: inline-block; margin-right: 24px; font-size: 13px; color: #4a6785; }
+  .stats .stat strong { font-size: 18px; color: #1a3a5c; }
+
+  /* AI 요약 섹션 */
+  .ai-overview { margin: 24px 32px; padding: 20px 24px; background: #f0f7ff; border-left: 4px solid #2471a3; border-radius: 4px; }
+  .ai-overview h2 { margin: 0 0 12px 0; font-size: 15px; color: #1a3a5c; }
+  .ai-overview .ai-badge { display: inline-block; background: #2471a3; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle; }
+  .ai-overview p { margin: 0; font-size: 13px; color: #333; line-height: 1.8; white-space: pre-line; }
+
+  .ai-country-summary { margin: 0 32px 16px 32px; padding: 14px 20px; background: #fafbfc; border: 1px solid #e8ecf0; border-radius: 4px; }
+  .ai-country-summary h3 { margin: 0 0 8px 0; font-size: 14px; color: #1a3a5c; }
+  .ai-country-summary .summary-text { font-size: 13px; color: #444; line-height: 1.8; white-space: pre-line; }
+
+  /* 국가 섹션 */
+  .country-section { padding: 0 32px; }
+  .country-header { margin-top: 28px; padding-bottom: 8px; border-bottom: 2px solid #1a3a5c; font-size: 16px; font-weight: 600; color: #1a3a5c; }
+  .country-header .badge { display: inline-block; background: #1a3a5c; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: 8px; }
+
+  /* 토글 상세 */
+  .detail-toggle { margin-top: 8px; font-size: 12px; color: #2471a3; cursor: pointer; }
+  .item { padding: 14px 0; border-bottom: 1px solid #eee; }
+  .item:last-child { border-bottom: none; }
+  .item .type-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 3px; margin-bottom: 4px; }
+  .tag-risk { background: #fce4e4; color: #c0392b; }
+  .tag-trend { background: #e8f4fd; color: #2471a3; }
+  .tag-law { background: #eafaf1; color: #1e8449; }
+  .tag-default { background: #f0f0f0; color: #555; }
+  .item .title { font-size: 14px; font-weight: 500; color: #222; }
+  .item .title a { color: #1a3a5c; text-decoration: none; }
+  .item .title a:hover { text-decoration: underline; }
+  .item .meta { font-size: 12px; color: #888; margin-top: 4px; }
+  .item .content-preview { font-size: 13px; color: #555; margin-top: 6px; line-height: 1.5; }
+  .footer { margin-top: 32px; padding: 20px 32px; background: #f4f6f9; text-align: center; font-size: 11px; color: #999; }
+  .no-items { padding: 40px 32px; text-align: center; color: #999; font-size: 14px; }
+  .divider { border: none; border-top: 2px solid #eef3f9; margin: 32px 32px 0 32px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- 헤더 -->
+  <div class="header">
+    <h1>{{ subject }}</h1>
+    <div class="period">{{ period_start }} ~ {{ period_end }}</div>
+  </div>
+
+  <!-- 요약 통계 -->
+  <div class="stats">
+    <span class="stat">총 <strong>{{ total_count }}</strong>건</span>
+    <span class="stat">국가 <strong>{{ country_count }}</strong>개국</span>
+    <span class="stat">발송일 {{ send_date }}</span>
+  </div>
+
+  <!-- AI 총평 -->
+  {% if overview %}
+  <div class="ai-overview">
+    <h2>이번 주 글로벌 동향 총평 <span class="ai-badge">AI 요약</span></h2>
+    <p>{{ overview }}</p>
+  </div>
+  {% endif %}
+
+  {% if items_by_country %}
+    {% for country, items in items_by_country.items() %}
+
+    <!-- 국가별 AI 요약 -->
+    {% if country_summaries and country_summaries.get(country) %}
+    <div class="ai-country-summary">
+      <h3>{{ country }} 핵심 동향 ({{ items | length }}건 요약)</h3>
+      <div class="summary-text">{{ country_summaries[country] }}</div>
+    </div>
+    {% endif %}
+
+    <!-- 국가별 상세 목록 -->
+    <div class="country-section">
+      <div class="country-header">
+        {{ country }} 상세 목록
+        <span class="badge">{{ items | length }}건</span>
+      </div>
+      {% for item in items %}
+      <div class="item">
+        {% if item.info_type == '위해식품정보' %}
+          <span class="type-tag tag-risk">위해식품</span>
+        {% elif item.info_type == '글로벌 동향정보' %}
+          <span class="type-tag tag-trend">글로벌동향</span>
+        {% elif item.info_type == '법제도정보' %}
+          <span class="type-tag tag-law">법제도</span>
+        {% else %}
+          <span class="type-tag tag-default">{{ item.info_type }}</span>
+        {% endif %}
+        <div class="title">
+          {% if item.original_url %}
+            <a href="{{ item.original_url }}">{{ item.title }}</a>
+          {% else %}
+            {{ item.title }}
+          {% endif %}
+        </div>
+        <div class="meta">{{ item.registration_date }}</div>
+        {% if item.content_preview %}
+          <div class="content-preview">{{ item.content_preview }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <hr class="divider">
+    {% endfor %}
+  {% else %}
+    <div class="no-items">해당 기간에 수집된 정보가 없습니다.</div>
+  {% endif %}
+
+  <!-- 푸터 -->
+  <div class="footer">
+    본 메일은 식품안전정보원 오픈API 데이터를 기반으로 자동 생성되었습니다.<br>
+    AI 요약은 GPT 모델을 활용하여 생성되었으며, 정확한 내용은 원문을 확인해주세요.<br>
+    문의: {{ sender_email }}
+  </div>
+</div>
+</body>
+</html>
